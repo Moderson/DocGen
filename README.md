@@ -19,7 +19,12 @@
 Python 3.11, tkinter, docxtpl, LibreOffice (для PDF), SQLite, unittest.
 
 ## Запуск
-Инструкция появится после реализации приложения.
+```
+pip install -r requirements.txt
+python -m src
+python -m pytest
+```
+Скопируйте config.ini.example в config.ini и укажите папку вывода.
 
 ## Структура
 - docs/ дневник практики, вопросы наставнику, документы проекта

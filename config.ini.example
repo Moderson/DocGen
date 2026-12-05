@@ -1,0 +1,4 @@
+# Скопируйте в config.ini и укажите свою папку вывода.
+# config.ini в Git не попадает.
+[paths]
+output_dir = C:\Documents\Генератор\output
