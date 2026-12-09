@@ -2,10 +2,12 @@
 import sys
 
 from src import config
+from src.infrastructure.logging_setup import setup_logging
 
 
 def main() -> int:
     config.ensure_dirs()
+    setup_logging()
     print("Генератор документов по шаблонам: скелет запущен.")
     print(f"Папка шаблонов: {config.TEMPLATES_DIR}")
     print(f"База данных: {config.DB_PATH}")
