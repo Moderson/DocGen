@@ -1,4 +1,4 @@
-# DocGen# Генератор документов по шаблонам
+# Генератор документов по шаблонам
 
 Производственная практика ПМ.01, индивидуальное задание № 4.
 
@@ -21,7 +21,8 @@ Python 3.11, tkinter, docxtpl, LibreOffice (для PDF), SQLite, unittest.
 ## Запуск
 ```
 pip install -r requirements.txt
-python -m src
+python -m src            # открыть приложение
+python -m src --check    # проверка без окна
 python -m pytest
 ```
 Скопируйте config.ini.example в config.ini и укажите папку вывода.

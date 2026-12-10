@@ -19,9 +19,10 @@ def test_paths_are_inside_project():
     assert config.DB_PATH.parent == ROOT / "data"
 
 
-def test_hello_world_runs():
+def test_check_mode_runs_without_window():
     result = subprocess.run(
-        [sys.executable, "-m", "src"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+        [sys.executable, "-m", "src", "--check"], cwd=ROOT, capture_output=True, text=True,
+        encoding="utf-8", timeout=60,
     )
     assert result.returncode == 0
-    assert "скелет запущен" in result.stdout
+    assert "Готово: шаблонов в реестре" in result.stdout
