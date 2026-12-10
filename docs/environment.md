@@ -14,5 +14,6 @@
 
 ## Проверка
 - `pip install -r requirements.txt`
-- `python -m src` — выводит сообщение о запуске скелета.
+- `python -m src --check` — проверка без окна.
+- `python -m src` — открывает окно приложения (нужен tkinter, он входит в состав Python для Windows).
 - `python -m pytest` — тесты скелета.
