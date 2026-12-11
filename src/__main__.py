@@ -21,7 +21,7 @@ def main(argv: list[str]) -> int:
     service = GenerationService(repo, config.TEMPLATES_DIR, config.load_output_dir(), operator="user")
     from src.ui.main_window import MainWindow
     from src.ui.presenter import Presenter
-    window = MainWindow(Presenter(service, repo.list_active_templates()))
+    window = MainWindow(Presenter(service, repo.list_active_templates(), repo.list_generations))
     try:
         window.mainloop()
     finally:
