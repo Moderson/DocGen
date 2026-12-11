@@ -7,6 +7,7 @@ from src import config
 from src.infrastructure.repository import Repository
 from src.services import template_registry
 from src.services.generation_service import GenerationService
+from src.infrastructure.repository import Repository  # noqa: E402
 from src.ui.presenter import FORM_FIELDS, Presenter, Screen
 
 VALID = {
@@ -85,3 +86,56 @@ def test_form_has_all_required_fields_marked():
     required = [f.name for f in FORM_FIELDS if f.required]
     assert required == ["doc_number", "doc_date", "customer_name", "inn_customer",
                         "inn_contractor", "works", "amount", "deadline"]
+
+
+def test_errors_hidden_until_field_touched(presenter):
+    """D-01: на пустой форме ошибки не показываются, пока пользователь не менял поле."""
+    presenter.select_template("contract_repair")
+    presenter.open_form()
+    empty = {f.name: "" for f in FORM_FIELDS}
+    assert presenter.visible_errors(empty) == {}
+    presenter.touch("inn_customer")
+    assert list(presenter.visible_errors(empty)) == ["inn_customer"]
+
+
+def test_busy_state_disables_submit(presenter, monkeypatch):
+    """D-03: во время формирования кнопка неактивна."""
+    presenter.select_template("contract_repair")
+    seen = {}
+
+    def spy(template_id, values, fmt):
+        seen["busy"] = presenter.state.busy
+        from src.services.generation_service import GenerationResult
+        return GenerationResult(ok=True)
+
+    monkeypatch.setattr(presenter.service, "generate", spy)
+    presenter.submit(VALID, "docx")
+    assert seen["busy"] is True and presenter.state.busy is False
+
+
+def test_empty_templates_message_shown(tmp_path):
+    """D-04: без шаблонов пользователь видит причину."""
+    from src.services.generation_service import GenerationService
+    repo = Repository(tmp_path / "e.db")
+    p = Presenter(GenerationService(repo, tmp_path, tmp_path / "o", "t"), [])
+    assert "Шаблоны не найдены" in p.empty_templates_message()
+    repo.close()
+
+
+def test_history_empty_state_message(presenter):
+    assert presenter.history_empty_message() is not None
+    assert presenter.history_rows() == []
+
+
+def test_preview_shows_entered_data(presenter):
+    presenter.select_template("contract_repair")
+    lines = presenter.preview_lines(VALID)
+    assert any("Сумма: 15 000,50 руб." in line for line in lines)
+    assert presenter.preview_lines({**VALID, "amount": "0,00"}) == []
+
+
+def test_back_from_history_returns_to_card(presenter):
+    presenter.select_template("contract_repair")
+    presenter.open_history()
+    presenter.back()
+    assert presenter.state.screen == Screen.CARD
