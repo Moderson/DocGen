@@ -91,6 +91,10 @@ class GenerationService:
         except PdfError as exc:
             log.error("Ошибка PDF: %s", exc)
             return self._fail(base, values, "Ошибка конвертации в PDF")
+        except (FileExistsError, NotADirectoryError):
+            # D-02: папка вывода указана файлом, а не папкой. Причина без стека в логе.
+            log.error("Папка вывода указана неверно: %s", self.output_dir)
+            return self._fail(base, values, "Папка вывода указана неверно: это файл, а не папка")
         except PermissionError:
             log.error("Нет доступа к папке вывода: %s", self.output_dir)
             return self._fail(base, values, "Нет доступа к папке вывода")
