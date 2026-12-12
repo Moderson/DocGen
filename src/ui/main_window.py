@@ -74,6 +74,7 @@ class MainWindow(tk.Tk):
         self.tree.pack(fill=tk.BOTH, expand=True)
         self.history_empty = ttk.Label(self.history, text="")
         self.history_empty.pack(anchor="w")
+        ttk.Button(self.history, text="Экспорт в CSV для бухгалтерии", command=self._export).pack(anchor="w", pady=4)
 
     # --- обработчики ---
 
@@ -124,6 +125,14 @@ class MainWindow(tk.Tk):
             for name, label in self.error_labels.items():
                 label.config(text=result.errors.get(name, ""))
         self._refresh_form()
+
+    def _export(self) -> None:
+        from tkinter import filedialog
+        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV", "*.csv")],
+                                            initialfile="история_генераций.csv")
+        if path:
+            count = self.presenter.export_history(path)
+            self.history_empty.config(text=f"Экспортировано строк: {count}")
 
     def _show(self) -> None:
         screen = self.presenter.state.screen

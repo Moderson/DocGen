@@ -14,6 +14,13 @@ from src.models import Template
 from src.services import template_registry
 from src.services.generation_service import GenerationService
 
+
+def _writable_copy(src, dst):
+    """Копия шаблонов с правом записи: исходная папка может быть защищена на чтение (день 11)."""
+    shutil.copytree(src, dst)
+    for f in dst.iterdir():
+        f.chmod(0o644)
+
 VALUES = {
     "doc_number": "Д-2026/015", "doc_date": "26.11.2026", "customer_name": "Иванов И.И.",
     "inn_customer": "500100732259", "inn_contractor": "500100732259", "works": "Ремонт ноутбука",
@@ -25,7 +32,7 @@ NOW = datetime(2026, 11, 26, 10, 0, 0)
 @pytest.fixture
 def env(tmp_path):
     templates = tmp_path / "templates"
-    shutil.copytree(config.TEMPLATES_DIR, templates)
+    _writable_copy(config.TEMPLATES_DIR, templates)
     repo = Repository(tmp_path / "app.db")
     template_registry.seed(repo, templates)
     out = tmp_path / "output"
