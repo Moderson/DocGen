@@ -23,3 +23,11 @@ def seed(repo: Repository, templates_dir: Path) -> None:
         if repo.get_template(item["id"]) is None:
             path = templates_dir / item["file_name"]
             repo.create_template(Template(**item, sha256=sha256_of(path)))
+
+
+def protect_templates(templates_dir: Path) -> None:
+    """Только чтение для файлов шаблонов: защита на уровне файловой системы, а не только UI."""
+    for item in REGISTRY:
+        path = templates_dir / item["file_name"]
+        if path.exists():
+            path.chmod(0o444)
