@@ -42,8 +42,9 @@ def _unique_path(path: Path) -> Path:
 
 class GenerationService:
     def __init__(self, repo: Repository, templates_dir: Path, output_dir: Path,
-                 operator: str, pdf_timeout: int = 60):
+                 operator: str, pdf_timeout: int = 60, exchange=None):
         self.repo = repo
+        self.exchange = exchange
         self.templates_dir = templates_dir
         self.output_dir = output_dir
         self.operator = operator
@@ -113,6 +114,13 @@ class GenerationService:
             log.exception("Не удалось записать историю")
             return GenerationResult(ok=True, path=final,
                                     message="Документ создан, но запись в историю не сохранена")
+        # 5. Обмен с внешней системой. Сбой обмена не отменяет документ, он пишется в лог.
+        if self.exchange is not None:
+            rec.id = gen_id
+            try:
+                self.exchange.write_generation(rec, values)
+            except OSError:
+                log.exception("Не удалось записать файл обмена для генерации %s", gen_id)
         return GenerationResult(ok=True, path=final, record_id=gen_id, message="Документ создан")
 
     def _check_template(self, template_id: str) -> str | None:
