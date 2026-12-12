@@ -13,12 +13,16 @@ def main(argv: list[str]) -> int:
     setup_logging()
     repo = Repository(config.DB_PATH)
     template_registry.seed(repo, config.TEMPLATES_DIR)
+    template_registry.protect_templates(config.TEMPLATES_DIR)
     if "--check" in argv:
         # Проверка без окна: база и шаблоны готовы, интерфейс не открывается.
         print(f"Готово: шаблонов в реестре {len(repo.list_active_templates())}")
         repo.close()
         return 0
-    service = GenerationService(repo, config.TEMPLATES_DIR, config.load_output_dir(), operator="user")
+    from src.infrastructure.exchange_adapter import ExchangeAdapter
+    exchange = ExchangeAdapter(config.DATA_DIR / "exchange")
+    service = GenerationService(repo, config.TEMPLATES_DIR, config.load_output_dir(), operator="user",
+                                exchange=exchange)
     from src.ui.main_window import MainWindow
     from src.ui.presenter import Presenter
     window = MainWindow(Presenter(service, repo.list_active_templates(), repo.list_generations))
