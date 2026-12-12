@@ -9,6 +9,13 @@ from src.services import template_registry
 from src.services.generation_service import GenerationService
 from src.ui.presenter import Presenter
 
+
+def _writable_copy(src, dst):
+    """Копия шаблонов с правом записи: исходная папка может быть защищена на чтение (день 11)."""
+    shutil.copytree(src, dst)
+    for f in dst.iterdir():
+        f.chmod(0o644)
+
 VALID = {
     "doc_number": "Д-2026/016", "doc_date": "26.11.2026", "customer_name": "Петров П.П.",
     "inn_customer": "500100732259", "inn_contractor": "500100732259", "works": "Замена матрицы",
@@ -19,7 +26,7 @@ VALID = {
 @pytest.fixture
 def app(tmp_path):
     templates = tmp_path / "templates"
-    shutil.copytree(config.TEMPLATES_DIR, templates)
+    _writable_copy(config.TEMPLATES_DIR, templates)
     repo = Repository(tmp_path / "app.db")
     template_registry.seed(repo, templates)
     service = GenerationService(repo, templates, tmp_path / "out", operator="tester")
