@@ -23,7 +23,8 @@ Python 3.11, tkinter, docxtpl, LibreOffice (для PDF), SQLite, unittest.
 pip install -r requirements.txt
 python -m src            # открыть приложение
 python -m src --check    # проверка без окна
-python -m pytest
+python -m pytest            # все тесты
+run_tests.bat                 # то же одной командой (Windows)
 ```
 Скопируйте config.ini.example в config.ini и укажите папку вывода.
 
