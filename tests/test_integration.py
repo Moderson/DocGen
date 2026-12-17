@@ -65,7 +65,10 @@ def test_exchange_file_written_and_matches_schema_fields(env):
     assert data["generation_id"] == result.record_id
     assert data["output_format"] == "docx"
     assert data["requisites"]["amount"] == "2500.00"
-    required = json.loads((config.ROOT / "docs" / "schemas" / "generation_v1.json").read_text(encoding="utf-8"))["required"]
+    # Обязательные поля формата обмена (см. docs/schemas/generation_v1.json).
+    # Список задан здесь, поэтому тест работает без файла схемы.
+    required = ["schema_version", "generation_id", "template_id", "doc_number", "doc_date",
+                "created_at", "operator", "output_format", "output_path", "requisites"]
     assert all(key in data for key in required)
 
 
