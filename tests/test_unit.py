@@ -1,10 +1,9 @@
 """Unit-тесты ключевых функций (день 14). Внешних сервисов нет: репозиторий и рендер подменены."""
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 
-from src.models import GenerationRecord, Template
+from src.models import Template
 from src.services import validation_service as vs
 from src.services.formatting import build_context, ddmmyyyy_to_iso, format_amount, to_decimal
 from src.services.generation_service import GenerationService, _safe_stem
