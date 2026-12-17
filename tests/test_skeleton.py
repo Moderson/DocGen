@@ -20,9 +20,10 @@ def test_paths_are_inside_project():
 
 
 def test_check_mode_runs_without_window():
+   env = {**os.environ, "PYTHONUTF8": "1"}
     result = subprocess.run(
         [sys.executable, "-m", "src", "--check"], cwd=ROOT, capture_output=True, text=True,
-        encoding="utf-8", timeout=60,
+        encoding="utf-8", timeout=60, env=env,
     )
     assert result.returncode == 0
     assert "Готово: шаблонов в реестре" in result.stdout
