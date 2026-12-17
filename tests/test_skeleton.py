@@ -1,4 +1,5 @@
 """Проверка скелета: пакеты импортируются, пути настроены, приложение запускается."""
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,7 +21,7 @@ def test_paths_are_inside_project():
 
 
 def test_check_mode_runs_without_window():
-   env = {**os.environ, "PYTHONUTF8": "1"}
+    env = {**os.environ, "PYTHONUTF8": "1"}
     result = subprocess.run(
         [sys.executable, "-m", "src", "--check"], cwd=ROOT, capture_output=True, text=True,
         encoding="utf-8", timeout=60, env=env,
