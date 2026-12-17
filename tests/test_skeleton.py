@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_packages_import():
-    import src.ui  # noqa: F401
-    import src.services  # noqa: F401
-    import src.infrastructure  # noqa: F401
+    import importlib
+    for name in ("src.ui", "src.infrastructure", "src.services"):
+        assert importlib.import_module(name) is not None
 
 
 def test_paths_are_inside_project():

@@ -11,7 +11,6 @@ from src import config
 from src.infrastructure.exchange_adapter import SCHEMA_VERSION, ExchangeAdapter
 from src.infrastructure.history_export import HEADERS, export_history_csv
 from src.infrastructure.repository import Repository
-from src.models import GenerationRecord
 from src.services import template_registry
 from src.services.generation_service import GenerationService
 

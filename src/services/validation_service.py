@@ -75,21 +75,33 @@ def parse_amount(value: str) -> tuple[Decimal | None, str | None]:
 
 def validate(values: dict[str, str]) -> dict[str, str]:
     """Возвращает словарь {поле: текст ошибки}. Пустой словарь — данные корректны."""
-    errors: dict[str, str] = {}
+    errors = _check_required(values)
+    _check_doc_number(values, errors)
+    _check_inns(values, errors)
+    _check_dates(values, errors)
+    _check_amount(values, errors)
+    return errors
 
-    for name in REQUIRED_FIELDS:
-        if not values.get(name, "").strip():
-            errors[name] = f"Поле «{FIELD_TITLES[name]}» обязательно для заполнения"
 
+def _check_required(values: dict[str, str]) -> dict[str, str]:
+    return {name: f"Поле «{FIELD_TITLES[name]}» обязательно для заполнения"
+            for name in REQUIRED_FIELDS if not values.get(name, "").strip()}
+
+
+def _check_doc_number(values: dict[str, str], errors: dict[str, str]) -> None:
     if "doc_number" not in errors and not _DOC_NUMBER.match(values["doc_number"].strip()):
         errors["doc_number"] = "Номер документа: до 20 символов, буквы, цифры, «-» и «/»"
 
-    for inn_field in ("inn_customer", "inn_contractor"):
-        if inn_field not in errors:
-            message = validate_inn(values[inn_field])
-            if message:
-                errors[inn_field] = message
 
+def _check_inns(values: dict[str, str], errors: dict[str, str]) -> None:
+    for name in ("inn_customer", "inn_contractor"):
+        if name not in errors:
+            message = validate_inn(values[name])
+            if message:
+                errors[name] = message
+
+
+def _check_dates(values: dict[str, str], errors: dict[str, str]) -> None:
     doc_date = deadline = None
     if "doc_date" not in errors:
         doc_date, message = parse_date(values["doc_date"], "Дата документа")
@@ -102,9 +114,9 @@ def validate(values: dict[str, str]) -> dict[str, str]:
     if doc_date and deadline and deadline < doc_date:
         errors["deadline"] = "Срок не может быть раньше даты документа"
 
+
+def _check_amount(values: dict[str, str], errors: dict[str, str]) -> None:
     if "amount" not in errors:
         _, message = parse_amount(values["amount"])
         if message:
             errors["amount"] = message
-
-    return errors

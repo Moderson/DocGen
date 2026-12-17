@@ -4,7 +4,6 @@
 Строки, помеченные [UI], выполняются вручную в окне на машине студента.
 Запуск: python tools/run_test_cases_day13.py
 """
-import csv
 import shutil
 import subprocess
 import sys

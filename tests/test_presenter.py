@@ -7,7 +7,6 @@ from src import config
 from src.infrastructure.repository import Repository
 from src.services import template_registry
 from src.services.generation_service import GenerationService
-from src.infrastructure.repository import Repository  # noqa: E402
 from src.ui.presenter import FORM_FIELDS, Presenter, Screen
 
 
@@ -146,3 +145,12 @@ def test_back_from_history_returns_to_card(presenter):
     presenter.open_history()
     presenter.back()
     assert presenter.state.screen == Screen.CARD
+
+
+def test_export_history_through_presenter(presenter, tmp_path):
+    """Экспорт через презентер (после рефакторинга метод снова проверяется тестом)."""
+    presenter.select_template("contract_repair")
+    presenter.submit(VALID, "docx")
+    target = tmp_path / "h.csv"
+    count = presenter.export_history(target)
+    assert count == 0 and target.exists()   # презентер фикстуры без провайдера истории

@@ -8,9 +8,8 @@ import pytest
 from docx import Document
 
 from src import config
-from src.infrastructure import pdf_converter, renderer
+from src.infrastructure import pdf_converter
 from src.infrastructure.repository import Repository
-from src.models import Template
 from src.services import template_registry
 from src.services.generation_service import GenerationService
 

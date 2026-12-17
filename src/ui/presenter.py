@@ -7,6 +7,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 
+from pathlib import Path
+
+from src.infrastructure.history_export import export_history_csv
 from src.models import GenerationRecord, Template
 from src.services import validation_service
 from src.services.formatting import build_context
@@ -150,27 +153,27 @@ class Presenter:
 
     # --- история (только чтение) ---
 
+    def history_view(self) -> tuple[list[dict[str, str]], str | None]:
+        """Строки истории и текст пустого состояния. База читается один раз на показ экрана."""
+        records = self._history()
+        rows = [{
+            "created_at": rec.created_at.replace("T", " "),
+            "doc_number": rec.doc_number,
+            "template": self._templates[rec.template_id].name if rec.template_id in self._templates else rec.template_id,
+            "format": rec.output_format.upper(),
+            "status": "Готово" if rec.status == "ok" else "Ошибка",
+            "details": rec.output_path or rec.error_message or "",
+        } for rec in records]
+        empty = None if records else "История пуста: документы ещё не формировались."
+        return rows, empty
+
     def history_rows(self) -> list[dict[str, str]]:
-        """Строки таблицы истории. Пустой список означает пустое состояние."""
-        rows = []
-        for rec in self._history():
-            t = self._templates.get(rec.template_id)
-            rows.append({
-                "created_at": rec.created_at.replace("T", " "),
-                "doc_number": rec.doc_number,
-                "template": t.name if t else rec.template_id,
-                "format": rec.output_format.upper(),
-                "status": "Готово" if rec.status == "ok" else "Ошибка",
-                "details": rec.output_path or rec.error_message or "",
-            })
-        return rows
+        return self.history_view()[0]
 
     def history_empty_message(self) -> str | None:
-        return None if self._history() else "История пуста: документы ещё не формировались."
+        return self.history_view()[1]
 
     def export_history(self, path) -> int:
         """Экспорт истории в CSV для бухгалтерии. Возвращает число строк."""
-        from pathlib import Path
-        from src.infrastructure.history_export import export_history_csv
         names = {t.id: t.name for t in self._templates.values()}
         return export_history_csv(self._history(), names, Path(path))
