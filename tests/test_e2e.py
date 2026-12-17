@@ -63,7 +63,7 @@ def test_scenario_failed_generation_is_visible_in_history(app, monkeypatch):
     p.open_form()
     (p.service.output_dir.parent / "out").mkdir(exist_ok=True)
     blocker = p.service.output_dir.parent / "blocker"
-   blocker.write_text("файл", encoding="utf-8")
+    blocker.write_text("файл", encoding="utf-8")
     p.service.output_dir = blocker            # D-02: папка вывода указана файлом
     result = p.submit(VALID, "docx")
     assert not result.ok and result.message.startswith("Папка вывода указана неверно")
