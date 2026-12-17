@@ -78,6 +78,10 @@ class MainWindow(tk.Tk):
 
     # --- обработчики ---
 
+    def _show_errors(self, errors: dict[str, str]) -> None:
+        for name, label in self.error_labels.items():
+            label.config(text=errors.get(name, ""))
+
     def _values(self) -> dict[str, str]:
         return {name: var.get() for name, var in self.entries.items()}
 
@@ -105,9 +109,7 @@ class MainWindow(tk.Tk):
 
     def _refresh_form(self) -> None:
         values = self._values()
-        shown = self.presenter.visible_errors(values)
-        for name, label in self.error_labels.items():
-            label.config(text=shown.get(name, ""))
+        self._show_errors(self.presenter.visible_errors(values))
         self.submit_btn.config(state="normal" if self.presenter.can_submit(values) else "disabled")
         self.preview.config(text="\n".join(self.presenter.preview_lines(values)))
 
@@ -122,8 +124,7 @@ class MainWindow(tk.Tk):
                                foreground="#0a6b0a")
         else:
             self.status.config(text=result.message, foreground="#b00020")
-            for name, label in self.error_labels.items():
-                label.config(text=result.errors.get(name, ""))
+            self._show_errors(result.errors)
         self._refresh_form()
 
     def _export(self) -> None:
@@ -152,9 +153,10 @@ class MainWindow(tk.Tk):
             self._refresh_form()
         elif screen == Screen.HISTORY:
             self.tree.delete(*self.tree.get_children())
-            for row in self.presenter.history_rows():
+            rows, empty = self.presenter.history_view()
+            for row in rows:
                 self.tree.insert("", tk.END, values=(row["created_at"], row["doc_number"], row["template"],
                                                      row["format"], row["status"], row["details"]))
-            self.history_empty.config(text=self.presenter.history_empty_message() or "")
+            self.history_empty.config(text=empty or "")
             self.history.pack(fill=tk.BOTH, expand=True)
             self.back_btn.pack(anchor="nw", pady=4)
